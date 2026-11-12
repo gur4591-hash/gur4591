@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EyeSpeed Lab - 동체시력 미니게임 & 종합 진단소</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col justify-between cyber-grid">
+
+  <!-- ================= TOP NAVIGATION BAR ================= -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="if(window.app) window.app.exitToLobby();">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-600 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+          <svg class="w-6 h-6 text-slate-950 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-cyber font-black text-xl tracking-wider text-cyan-400">EYESPEED <span class="text-emerald-400">LAB</span></h1>
+          <p class="text-xs text-slate-400 -mt-1 font-tech">DYNAMIC VISUAL ACUITY TEST</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-cyan-500 text-xs font-semibold transition">
+          <span class="text-cyan-400">🔊 사운드 ON</span>
+        </button>
+
+        <!-- Total Diagnosis Button -->
+        <button id="btn-total-diagnosis" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg shadow-cyan-500/20 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          종합 동체시력 진단
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT CONTAINER ================= -->
+  <main class="max-w-6xl mx-auto px-4 py-6 w-full flex-1">
+
+    <!-- [1] LOBBY VIEW -->
+    <div id="lobby-view" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="glass-panel rounded-2xl p-6 sm:p-8 relative overflow-hidden border border-cyan-500/20">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="max-w-2xl relative z-10 space-y-3">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            과학적 원리 기반 시각 인지 측정
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+            당신의 <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-emerald-400">동체시력(DVA)</span>은 상위 몇 %일까요?
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            순간 포착 속도, 고속 이동 고리 방향 감지, 다중 타깃 동시 추적, 0.1초 반사신경까지! 4가지 정밀 미니게임으로 자신의 동체시력을 측정하고 훈련해 보세요.
+          </p>
+        </div>
+
+        <!-- Personal Records Summary Banner -->
+        <div class="mt-6 pt-5 border-t border-slate-800/80 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+            <p class="text-xs text-slate-400">🚀 고속 비행</p>
+            <p id="stat-flyby" class="font-cyber font-bold text-lg text-cyan-400">0점</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+            <p class="text-xs text-slate-400">🧭 란돌트 C</p>
+            <p id="stat-landolt" class="font-cyber font-bold text-lg text-emerald-400">0점</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+            <p class="text-xs text-slate-400">🎯 다중 추적</p>
+            <p id="stat-mot" class="font-cyber font-bold text-lg text-amber-400">0점</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+            <p class="text-xs text-slate-400">⚡ 플래시 최고속</p>
+            <p id="stat-flash" class="font-cyber font-bold text-lg text-rose-400">-</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Mini Game Selection Cards -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-slate-200 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-cyan-400 rounded-full"></span>
+            동체시력 측정 미니게임 (4종)
+          </h3>
+          <span id="total-plays-count" class="text-xs text-slate-400 font-tech">0회 측정 완료</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Game 1 Card -->
+          <div class="glass-panel p-6 rounded-2xl border border-slate-800 hover:border-cyan-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-cyan-500/10 flex flex-col justify-between group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-3xl">🚀</span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-cyan-950 text-cyan-400 border border-cyan-800">최대 400 km/h</span>
+              </div>
+              <h4 class="text-xl font-bold text-white group-hover:text-cyan-400 transition">초고속 비행 포착 (High-Speed Flyby)</h4>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                화면을 쏜살같이 가로지르는 고속 비행체 속의 숨겨진 숫자를 찰나의 순간에 포착하세요. 라운드가 거듭될수록 속도가 극한으로 치솟습니다.
+              </p>
+              <div class="text-xs text-slate-500 flex gap-4 pt-1">
+                <span>• 측정 영역: 순간 식별력</span>
+                <span>• 조작: 숫자키 1~9</span>
+              </div>
+            </div>
+            <button data-start-game="flyby" class="mt-5 w-full py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500 text-cyan-300 hover:text-slate-950 font-bold text-sm border border-cyan-500/40 hover:border-transparent transition flex items-center justify-center gap-2">
+              게임 시작하기 →
+            </button>
+          </div>
+
+          <!-- Game 2 Card -->
+          <div class="glass-panel p-6 rounded-2xl border border-slate-800 hover:border-emerald-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/10 flex flex-col justify-between group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-3xl">🧭</span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-emerald-950 text-emerald-400 border border-emerald-800">국제 표준 규격</span>
+              </div>
+              <h4 class="text-xl font-bold text-white group-hover:text-emerald-400 transition">란돌트 C 방향 식별 (Dynamic Landolt C)</h4>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                실제 안과 및 스포츠 의학 표준 검사용 란돌트 고리가 빠르게 튕기며 움직입니다. 고리의 뚫린 틈새(상, 하, 좌, 우)를 순간 식별하세요.
+              </p>
+              <div class="text-xs text-slate-500 flex gap-4 pt-1">
+                <span>• 측정 영역: 동적 시각 해상도</span>
+                <span>• 조작: 방향키 / WASD</span>
+              </div>
+            </div>
+            <button data-start-game="landolt" class="mt-5 w-full py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 font-bold text-sm border border-emerald-500/40 hover:border-transparent transition flex items-center justify-center gap-2">
+              게임 시작하기 →
+            </button>
+          </div>
+
+          <!-- Game 3 Card -->
+          <div class="glass-panel p-6 rounded-2xl border border-slate-800 hover:border-amber-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-amber-500/10 flex flex-col justify-between group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-3xl">🎯</span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-amber-950 text-amber-400 border border-amber-800">스포츠 선수 훈련법</span>
+              </div>
+              <h4 class="text-xl font-bold text-white group-hover:text-amber-400 transition">다중 객체 추적 (MOT Game)</h4>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                처음에 반짝인 목표 타깃들을 기억하세요! 복잡하게 서로 튕기며 섞인 후에도 시선을 놓치지 않고 원래 타깃들을 모두 지목해야 합니다.
+              </p>
+              <div class="text-xs text-slate-500 flex gap-4 pt-1">
+                <span>• 측정 영역: 주변시 & 공간 추적력</span>
+                <span>• 조작: 마우스 클릭 / 터치</span>
+              </div>
+            </div>
+            <button data-start-game="mot" class="mt-5 w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500 text-amber-300 hover:text-slate-950 font-bold text-sm border border-amber-500/40 hover:border-transparent transition flex items-center justify-center gap-2">
+              게임 시작하기 →
+            </button>
+          </div>
+
+          <!-- Game 4 Card -->
+          <div class="glass-panel p-6 rounded-2xl border border-slate-800 hover:border-rose-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-rose-500/10 flex flex-col justify-between group">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-3xl">⚡</span>
+                <span class="px-2.5 py-0.5 rounded text-xs font-semibold bg-rose-950 text-rose-400 border border-rose-800">0.001초 정밀 측정</span>
+              </div>
+              <h4 class="text-xl font-bold text-white group-hover:text-rose-400 transition">찰나의 플래시 반응 (Flash Reflex)</h4>
+              <p class="text-sm text-slate-400 leading-relaxed">
+                화면 어딘가에 불시에 나타나는 타깃을 0.1초 단위의 반사신경으로 터치하세요. 타깃 출현 전 클릭 시 부정출발 페널티가 부여됩니다.
+              </p>
+              <div class="text-xs text-slate-500 flex gap-4 pt-1">
+                <span>• 측정 영역: 시각 반응 속도</span>
+                <span>• 조작: 즉시 타깃 탭</span>
+              </div>
+            </div>
+            <button data-start-game="flash" class="mt-5 w-full py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500 text-rose-300 hover:text-slate-950 font-bold text-sm border border-rose-500/40 hover:border-transparent transition flex items-center justify-center gap-2">
+              게임 시작하기 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- [2] ACTIVE GAME PLAY VIEW -->
+    <div id="game-view" class="hidden space-y-4 flex flex-col items-center">
+      <!-- Game Header Control Bar -->
+      <div class="w-full max-w-4xl flex items-center justify-between pb-2 border-b border-slate-800">
+        <button id="btn-exit-game" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 hover:border-rose-500 text-xs text-slate-300 hover:text-rose-400 transition flex items-center gap-1">
+          ← 로비로 나가기
+        </button>
+        <h3 id="active-game-title" class="text-base sm:text-lg font-bold text-cyan-400"></h3>
+        <div class="w-16"></div>
+      </div>
+
+      <!-- Main Canvas Container (16:9) -->
+      <div class="game-canvas-container flex items-center justify-center">
+        <canvas id="game-canvas" class="w-full h-full block cursor-pointer"></canvas>
+      </div>
+
+      <!-- [Controller Sub-panels] -->
+      <!-- 1. Keypad (Flyby Numbers 1~9) -->
+      <div id="keypad-container" class="hidden w-full max-w-xs pt-2">
+        <p class="text-xs text-slate-400 text-center mb-2">화면 터치 또는 키보드 숫자키(1~9)</p>
+        <div class="grid grid-cols-3 gap-2">
+          <button data-val="1" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">1</button>
+          <button data-val="2" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">2</button>
+          <button data-val="3" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">3</button>
+          <button data-val="4" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">4</button>
+          <button data-val="5" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">5</button>
+          <button data-val="6" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">6</button>
+          <button data-val="7" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">7</button>
+          <button data-val="8" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">8</button>
+          <button data-val="9" class="num-btn py-3 bg-slate-900/90 border border-cyan-500/40 rounded-xl text-xl font-bold font-cyber text-cyan-300 hover:bg-cyan-500 hover:text-slate-950">9</button>
+        </div>
+      </div>
+
+      <!-- 2. Direction Pad (Landolt C Up/Down/Left/Right) -->
+      <div id="dirpad-container" class="hidden w-full max-w-xs pt-2">
+        <p class="text-xs text-slate-400 text-center mb-2">화면 방향키 또는 키보드 화살표 / WASD</p>
+        <div class="grid grid-cols-3 gap-2 items-center text-center">
+          <div></div>
+          <button data-dir="up" class="dir-btn py-3 bg-slate-900/90 border border-emerald-500/40 rounded-xl text-xl font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950">▲</button>
+          <div></div>
+          <button data-dir="left" class="dir-btn py-3 bg-slate-900/90 border border-emerald-500/40 rounded-xl text-xl font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950">◀</button>
+          <button data-dir="down" class="dir-btn py-3 bg-slate-900/90 border border-emerald-500/40 rounded-xl text-xl font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950">▼</button>
+          <button data-dir="right" class="dir-btn py-3 bg-slate-900/90 border border-emerald-500/40 rounded-xl text-xl font-bold text-emerald-300 hover:bg-emerald-500 hover:text-slate-950">▶</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ================= RESULT MODAL ================= -->
+  <div id="result-modal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden items-center justify-center p-4">
+    <div class="glass-panel max-w-md w-full rounded-2xl p-6 border border-cyan-500/30 text-center space-y-5 animate-pulse-glow">
+      <div class="space-y-1">
+        <span class="text-3xl">🏆</span>
+        <h3 id="modal-game-name" class="text-xl font-bold text-white"></h3>
+        <p class="text-xs text-slate-400">측정이 완료되었습니다</p>
+      </div>
+
+      <div class="py-4 bg-slate-950/60 rounded-xl border border-slate-800">
+        <p class="text-xs text-slate-400">최종 획득 점수</p>
+        <p id="modal-final-score" class="font-cyber font-black text-4xl text-cyan-400 mt-1">0점</p>
+      </div>
+
+      <div id="modal-detail-stats" class="text-sm space-y-2 text-left bg-slate-900/40 p-4 rounded-xl border border-slate-800">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button id="btn-retry-game" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-600 transition">
+          다시 도전 ↺
+        </button>
+        <button id="btn-modal-lobby" class="py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-sm transition">
+          로비로 이동 →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TOTAL DIAGNOSIS MODAL ================= -->
+  <div id="diagnosis-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel max-w-lg w-full rounded-2xl p-6 border border-cyan-500/40 text-center space-y-6 my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="text-left">
+          <h3 class="font-cyber font-bold text-lg text-cyan-400">EYESPEED DIAGNOSIS</h3>
+          <p class="text-xs text-slate-400">종합 동체시력 능력 분석 보고서</p>
+        </div>
+        <button id="btn-close-diagnosis" class="text-slate-400 hover:text-white text-xl font-bold px-2 py-1">✕</button>
+      </div>
+
+      <!-- Tier Badge & Description -->
+      <div class="space-y-2 py-2">
+        <div class="inline-block px-6 py-2 rounded-2xl bg-slate-950/80 border border-slate-700/80 shadow-xl">
+          <p class="text-xs text-slate-400 uppercase tracking-widest font-tech">DYNAMIC VISION TIER</p>
+          <p id="diag-tier" class="font-cyber font-black text-6xl tracking-wider my-1">A</p>
+          <p id="diag-title" class="font-bold text-base text-cyan-300"></p>
+        </div>
+        <p id="diag-score" class="font-tech text-slate-300 font-bold text-sm"></p>
+        <p id="diag-desc" class="text-xs sm:text-sm text-slate-300 px-4 leading-relaxed"></p>
+      </div>
+
+      <!-- Radar Chart -->
+      <div class="flex flex-col items-center justify-center">
+        <p class="text-xs text-slate-400 mb-1 font-semibold">5대 시각 인지 역량 레이더 차트</p>
+        <canvas id="radar-canvas" class="w-64 h-64 sm:w-72 sm:h-72"></canvas>
+      </div>
+
+      <!-- Download Button -->
+      <div class="pt-2">
+        <button id="btn-download-cert" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-emerald-500 to-cyan-500 hover:opacity-95 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          공식 진단증 이미지로 저장 (PNG)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="w-full border-t border-slate-900 bg-slate-950/60 py-4 text-center text-xs text-slate-500">
+    <p>© 2026 EyeSpeed Lab. All rights reserved. 브라우저에서 바로 측정하는 동체시력 훈련소.</p>
+  </footer>
+
+  <!-- ================= SCRIPTS ================= -->
+  <script src="audio.js"></script>
+  <script src="games/flyby.js"></script>
+  <script src="games/landolt.js"></script>
+  <script src="games/mot.js"></script>
+  <script src="games/flash.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
