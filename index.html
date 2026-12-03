@@ -4,10 +4,62 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>EyeSpeed Lab - 동체시력 미니게임 & 종합 진단소</title>
+  <meta name="description" content="초고속 비행 포착, 란돌트 C, 다중 객체 추적(MOT), 플래시 반응 테스트로 나의 동체시력 등급을 측정해 보세요.">
+  <link rel="canonical" href="https://gg.gemtalk.site/">
+
+  <!-- Open Graph / Social Meta -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="EyeSpeed Lab">
+  <meta property="og:url" content="https://gg.gemtalk.site/">
+  <meta property="og:title" content="EyeSpeed Lab - 동체시력 미니게임 & 종합 진단소">
+  <meta property="og:description" content="4가지 과학적 동체시력 미니게임으로 순간 포착력, 동적 해상도, 추적 능력, 반사신경을 측정하세요!">
+
+  <!-- Twitter Meta -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:url" content="https://gg.gemtalk.site/">
+  <meta name="twitter:title" content="EyeSpeed Lab - 동체시력 미니게임 & 종합 진단소">
+  <meta name="twitter:description" content="4가지 동체시력 미니게임으로 나의 동체시력(DVA) 등급을 측정해 보세요.">
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Custom Styles -->
   <link rel="stylesheet" href="styles.css">
+
+  <!-- Firebase SDK & Analytics -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics, logEvent } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC0OU4KXhCEmxYxKHeqoJkqayNfTzhWXhU",
+      authDomain: "gemtalk-1ff59.firebaseapp.com",
+      projectId: "gemtalk-1ff59",
+      storageBucket: "gemtalk-1ff59.firebasestorage.app",
+      messagingSenderId: "670269723901",
+      appId: "1:670269723901:web:9d9d73d0b6093143195a94",
+      measurementId: "G-ZBX1FXTDQD"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    let analytics = null;
+
+    try {
+      analytics = getAnalytics(app);
+    } catch (e) {
+      console.warn("Firebase Analytics 초기화 건너뜀:", e);
+    }
+
+    window.firebaseApp = app;
+    window.firebaseAnalytics = analytics;
+    window.trackEvent = (eventName, params = {}) => {
+      if (!analytics) return;
+      try {
+        logEvent(analytics, eventName, params);
+      } catch (e) {
+        console.warn("Analytics event error:", e);
+      }
+    };
+  </script>
 </head>
 <body class="bg-[#070b14] text-slate-100 min-h-screen flex flex-col justify-between cyber-grid">
 
@@ -302,7 +354,7 @@
 
   <!-- ================= FOOTER ================= -->
   <footer class="w-full border-t border-slate-900 bg-slate-950/60 py-4 text-center text-xs text-slate-500">
-    <p>© 2026 EyeSpeed Lab. All rights reserved. 브라우저에서 바로 측정하는 동체시력 훈련소.</p>
+    <p>© 2026 EyeSpeed Lab (<a href="https://gg.gemtalk.site/" class="text-cyan-500/80 hover:text-cyan-400 transition">gg.gemtalk.site</a>). All rights reserved. 브라우저에서 바로 측정하는 동체시력 훈련소.</p>
   </footer>
 
   <!-- ================= SCRIPTS ================= -->

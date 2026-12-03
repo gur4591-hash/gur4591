@@ -210,6 +210,9 @@ class EyeSpeedApp {
     }
 
     if (this.currentGame) {
+      if (typeof window.trackEvent === 'function') {
+        window.trackEvent('game_start', { game_id: gameId });
+      }
       this.currentGame.start();
     }
   }
@@ -264,6 +267,16 @@ class EyeSpeedApp {
 
     this.saveRecords();
     this.updateLobbyStats();
+
+    if (typeof window.trackEvent === 'function') {
+      const eventParams = {
+        game_id: report.gameId,
+        score: report.score
+      };
+      if (typeof report.accuracy === 'number') eventParams.accuracy = report.accuracy;
+      if (typeof report.bestMs === 'number') eventParams.best_ms = report.bestMs;
+      window.trackEvent('game_complete', eventParams);
+    }
 
     // 결과 모달 세팅
     document.getElementById('modal-game-name').innerText = report.gameName;
@@ -393,6 +406,13 @@ class EyeSpeedApp {
     }, tierColor);
 
     this.openModal(this.diagnosisModal);
+
+    if (typeof window.trackEvent === 'function') {
+      window.trackEvent('diagnosis_view', {
+        tier,
+        total_score: totalScore
+      });
+    }
   }
 
   renderRadarChart(values, accentColor) {
@@ -549,13 +569,17 @@ class EyeSpeedApp {
     const dateStr = `${now.getFullYear()}.${now.getMonth() + 1}.${now.getDate()}`;
     ctx.fillStyle = '#64748b';
     ctx.font = '14px Pretendard';
-    ctx.fillText(`측정 일시: ${dateStr} | EyeSpeed Lab`, 300, 680);
+    ctx.fillText(`측정 일시: ${dateStr} | EyeSpeed Lab (gg.gemtalk.site)`, 300, 680);
 
     // 이미지 저장 다운로드 링크 트리거
     const link = document.createElement('a');
     link.download = `동체시력_진단서_${tier}_${dateStr}.png`;
     link.href = offCanvas.toDataURL('image/png');
     link.click();
+
+    if (typeof window.trackEvent === 'function') {
+      window.trackEvent('diagnosis_download', { tier });
+    }
   }
 }
 

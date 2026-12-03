@@ -1,0 +1,21 @@
+{
+  "name": "eyespeed-lab",
+  "version": "1.0.0",
+  "description": "EyeSpeed Lab - 동체시력 미니게임 & 종합 진단소 (Cloudflare Pages)",
+  "scripts": {
+    "deploy": "npx wrangler pages deploy . --project-name=eyespeed-lab",
+    "preview": "npx wrangler pages dev .",
+    "login": "npx wrangler login"
+  },
+  "devDependencies": {
+    "wrangler": "^3.109.2"
+  },
+  "keywords": [
+    "game",
+    "canvas",
+    "dva",
+    "cloudflare-pages"
+  ],
+  "author": "EyeSpeed Lab",
+  "license": "MIT"
+}
